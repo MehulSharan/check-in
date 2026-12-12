@@ -37,12 +37,12 @@ var roundScores = [[], [], []];            // scores by round index
 var handStats = { hands: 0, helpCards: 0, selfCareCards: 0, handsWithHelp: 0, handsAllHelp: 0, handsAllSelfCare: 0 };
 var tradeStats = { games: 0, trades: 0, playersTrading: 0, playerSlots: 0 };
 var symptomStats = {};                     // id -> { present: [], absent: [] }
-var cardStats = {};                        // id -> { plays, points, mult, handScores }
+var cardStats = {};                        // id -> { plays, used, handScores }
 var winnerBanks = [];
 
 CheckIn.SYMPTOM_CARDS.forEach(function (s) { symptomStats[s.id] = { present: [], absent: [], name: s.name }; });
 CheckIn.TOOLKIT_CARDS.forEach(function (c) {
-  cardStats[c.id] = { plays: 0, points: 0, mult: 0, handScores: [], name: c.name };
+  cardStats[c.id] = { plays: 0, used: 0, handScores: [], name: c.name };
 });
 
 function percentile(sortedArr, p) {
@@ -82,9 +82,10 @@ for (var g = 0; g < GAMES; g++) {
       handStats.hands += 1;
       var help = 0, self = 0;
       r.cardScores.forEach(function (cs) {
-        var st = cardStats[cs.defId];
-        st.plays += 1; st.points += cs.points; st.mult += cs.mult; st.handScores.push(r.score);
-        if (CheckIn.cardById(cs.defId).type === 'helpseeking') help += 1; else self += 1;
+        var def = p.playedCards.filter(function (c) { return c.uid === cs.uid; })[0].def;
+        var st = cardStats[def.id];
+        st.plays += 1; if (cs.symUid) st.used += 1; st.handScores.push(r.score);
+        if (def.type === 'helpseeking') help += 1; else self += 1;
       });
       handStats.helpCards += help;
       handStats.selfCareCards += self;
@@ -147,14 +148,13 @@ process.stdout.write('\n■ Toolkit cards (sorted by avg hand score when played)
 var cardRows = CheckIn.TOOLKIT_CARDS.map(function (c) {
   var st = cardStats[c.id];
   return { id: c.id, name: st.name, plays: st.plays,
-    points: st.plays ? st.points / st.plays : 0, mult: st.plays ? st.mult / st.plays : 0,
+    used: st.plays ? 100 * st.used / st.plays : 0,
     hand: avg(st.handScores) };
 }).sort(function (a, b) { return a.hand - b.hand; });
 cardRows.forEach(function (r) {
   process.stdout.write('  ' + r.id + ' ' + (r.name + ' '.repeat(38)).slice(0, 38) +
     'plays ' + (r.plays + ''.padEnd(5)).slice(0, 5) +
-    'points ' + (fmt(r.points) + '    ').slice(0, 7) +
-    'mult ' + (fmt(r.mult) + '    ').slice(0, 6) +
+    'solves a symptom ' + (Math.round(r.used) + '%    ').slice(0, 6) +
     'hand ' + fmt(r.hand) + '\n');
 });
 
@@ -163,4 +163,4 @@ process.stdout.write('\n■ Winner banks: avg ' + fmt(avg(winnerBanks)) +
   '   max ' + percentile(winnerBanks.slice().sort(function (a, b) { return a - b; }), 0.999) + '\n');
 line();
 process.stdout.write('Tuning rule of thumb: flag cards whose avg-hand score sits far from the\n');
-process.stdout.write('pack, and symptoms with |delta| > ~25. Log every change in BALANCE_CHANGELOG.md.\n\n');
+process.stdout.write('pack, and symptoms with |delta| > ~3 stars. Log every change in BALANCE_CHANGELOG.md.\n\n');

@@ -157,7 +157,7 @@
 .score-cards .toolkit-card:hover { transform: none; }
 .score-cards .tk-final {
   position: static; text-align: right;
-  margin-top: 3px; white-space: nowrap;
+  margin-top: 3px; white-space: normal;
   font-size: 0.66rem; font-weight: 900; color: var(--ink-soft);
   border-top: 1px dashed var(--line); padding-top: 2px;
 }
@@ -172,11 +172,9 @@
 }
 .bd-line .bd-label { color: var(--ink); }
 .bd-line .bd-delta { font-weight: 900; white-space: nowrap; }
-.bd-line .d-points { color: var(--point-blue); }
-.bd-line .d-mult { color: var(--mult-red); }
-.bd-line.kind-zero .bd-label, .bd-line.kind-cap .bd-label, .bd-line.kind-lock .bd-label { color: var(--bad); }
-.bd-line.kind-suppressed { color: var(--good); font-weight: 700; }
-.bd-line.kind-wild { color: var(--wild); font-style: italic; }
+.bd-line .d-stars { color: #c98a0c; }
+.bd-line.kind-solved .bd-label { color: var(--good); font-weight: 700; }
+.bd-line.kind-missed .bd-label { color: var(--ink-soft); }
 .bd-total { border-top: 2px solid var(--line); margin-top: 8px; padding-top: 8px; font-size: 1.05rem; font-weight: 900; }
 
 /* ---- lessons ------------------------------------------------------------------- */

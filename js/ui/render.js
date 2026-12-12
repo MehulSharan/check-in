@@ -61,21 +61,12 @@
       head.appendChild(el('span', 'tk-name', card.def.name));
       e.appendChild(head);
 
-      var value = el('div', 'tk-value');
-      if (card.def.type === 'selfcare') {
-        value.classList.add('points');
-        value.textContent = '+' + card.def.points;
-        var sub = el('small', null, ' points');
-        value.appendChild(sub);
-      } else {
-        value.classList.add('mult');
-        value.textContent = '+' + card.def.mult;
-        value.appendChild(el('small', null, '× mult'));
-      }
+      var value = el('div', 'tk-value icons', CheckIn.iconText(card.def));
       e.appendChild(value);
 
-      var bonus = el('div', 'tk-bonus', card.def.bonusText || '');
-      e.appendChild(bonus);
+      var kind = card.def.suit === 'WILD' ? 'Pro help · any suit'
+        : card.def.type === 'selfcare' ? 'Self-Care · 1 icon' : 'Help-Seeking · 2 icons';
+      e.appendChild(el('div', 'tk-bonus', kind));
 
       if (opts.orderBadge) {
         var badge = el('div', 'tk-order', String(opts.orderBadge));
@@ -84,12 +75,8 @@
       if (opts.rerollMark) e.classList.add('pickable');
       if (opts.selected) e.classList.add('selected');
       if (opts.dim) e.classList.add('dim');
-      if (opts.finalPoints != null) {
-        var fin = el('div', 'tk-final');
-        fin.textContent = (opts.finalPoints ? '+' + opts.finalPoints + ' points' : '') +
-          (opts.finalMult ? ' +' + opts.finalMult + '×' : '');
-        if (!fin.textContent) fin.textContent = '0 points';
-        e.appendChild(fin);
+      if (opts.placedOn !== undefined) {      // after the Reveal: which symptom it solved
+        e.appendChild(el('div', 'tk-final', opts.placedOn ? '→ ' + opts.placedOn : 'not used'));
       }
       if (opts.onclick) {
         e.classList.add('clickable-card');
@@ -103,10 +90,7 @@
       var e = el('div', 'mini-card suit-' + card.def.suit);
       e.dataset.uid = card.uid;
       e.appendChild(el('span', 'm-icon', card.def.icon));
-      var val = el('span', 'm-val');
-      if (card.def.type === 'selfcare') { val.classList.add('points'); val.textContent = '+' + card.def.points; }
-      else { val.classList.add('mult'); val.textContent = '+' + card.def.mult + '×'; }
-      e.appendChild(val);
+      e.appendChild(el('span', 'm-val icons', CheckIn.iconText(card.def)));
       // card name: hidden by default, shown on phones while picking a card to take
       e.appendChild(el('span', 'm-name', card.def.name));
       e.title = card.def.name;
@@ -127,14 +111,14 @@
       name.appendChild(el('span', 'sym-icon', sym.def.icon));
       name.appendChild(document.createTextNode(sym.def.name));
       e.appendChild(name);
-      var deb = el('div', 'sym-row sym-debuff');
-      deb.appendChild(el('b', null, 'Symptom'));
-      deb.appendChild(document.createTextNode(sym.def.debuffText));
-      e.appendChild(deb);
-      var bon = el('div', 'sym-row sym-bonus');
-      bon.appendChild(el('b', null, 'Recognition'));
-      bon.appendChild(document.createTextNode(sym.def.bonusText));
-      e.appendChild(bon);
+      var need = el('div', 'sym-row sym-bonus');
+      need.appendChild(el('b', null, 'Needs'));
+      need.appendChild(el('span', 'sym-needs', CheckIn.needText(sym.def, true)));
+      e.appendChild(need);
+      var worth = el('div', 'sym-row sym-worth');
+      worth.appendChild(el('span', 'sym-stars', '⭐'.repeat(sym.def.stars)));
+      worth.appendChild(document.createTextNode(sym.def.tip));
+      e.appendChild(worth);
       if (opts.flip) e.classList.add('anim-flip');
       return e;
     },
@@ -174,9 +158,7 @@
         panel.appendChild(handRow);
 
         if (p.lastResult) {
-          panel.appendChild(el('div', 'opp-last',
-            'played ' + p.lastResult.points + ' × ' + p.lastResult.mult + ' = ' +
-            p.lastResult.score + ' points'));
+          panel.appendChild(el('div', 'opp-last', 'scored ' + p.lastResult.score + ' ⭐'));
         }
         if (ui.mode === 'select-target') {
           panel.style.cursor = 'pointer';
@@ -235,14 +217,10 @@
                (human.hasPlayed && !isPlayed),
           onclick: ui.onHandCardClick,
         };
-        if (human.hasPlayed) {
-          var cs = null, cm = null;
-          if (isPlayed && human.lastResult) {
-            human.lastResult.cardScores.forEach(function (x) {
-              if (x.uid === c.uid) { cs = x.points; cm = x.mult; }
-            });
-          }
-          opts.finalPoints = cs; opts.finalMult = cm;
+        if (human.hasPlayed && isPlayed && human.lastResult) {
+          human.lastResult.cardScores.forEach(function (x) {
+            if (x.uid === c.uid) opts.placedOn = x.symName;
+          });
         }
         handEl.appendChild(Render.toolkitCard(c, opts));
       });
@@ -251,13 +229,15 @@
     playerStrip: function (game) {
       document.getElementById('player-bank').textContent = '🏦 ' + game.players[0].bank;
       var t = game.players[0].tradesThisRound;
-      document.getElementById('player-trades').textContent = t > 0 ? '🤝 Trade bonus +' + (Math.min(t, 2) * 2) + '× this round' : '';
+      var C = CheckIn.CONFIG;
+      document.getElementById('player-trades').textContent = t > 0
+        ? '🤝 Trade bonus +' + (Math.min(t, C.TRADE_BONUS_MAX_STACKS) * C.TRADE_BONUS_STARS) + ' ⭐ this round' : '';
     },
 
     calc: function (preview) {
-      document.getElementById('calc-points').textContent = preview.points;
-      document.getElementById('calc-mult').textContent = preview.mult + '×';
-      document.getElementById('calc-score').textContent = preview.score;
+      document.getElementById('calc-points').textContent = '⭐ ' + preview.symptomStars;
+      document.getElementById('calc-mult').textContent = '🤝 ' + preview.tradeStars;
+      document.getElementById('calc-score').textContent = preview.score + ' ⭐';
       var note = document.getElementById('calc-note');
       clear(note); note.textContent = preview.note || '';
     },

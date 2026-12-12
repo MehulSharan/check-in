@@ -16,29 +16,28 @@
       title: '1 · The shared board',
       html: 'These five slots fill with shared <b>Symptom cards</b> — ' +
         '<b>3 at first, then 1, then 1</b> as the round goes on.<br><br>' +
-        'Each symptom <span style="color:#c24545">debuffs</span> some plays and ' +
-        '<span style="color:#3f9d6b">rewards</span> the coping strategies that actually fit it. ' +
+        'Each symptom shows the <b>icons it needs</b> (like 🏃🧠) and the <b>stars ⭐</b> it is worth. ' +
         '<b>Read the board before you act.</b>',
     },
     {
       target: '#player-hand',
       title: '2 · Your toolkit (face-up!)',
       html: 'No hidden cards, nothing at stake. Your 6 toolkit cards are open information:<br><br>' +
-        '<b style="color:#2f6db8">Self-Care</b> cards bank <b>points</b>. ' +
-        '<b style="color:#c24545">Help-Seeking</b> cards add <b>Multipliers</b>.<br><br>' +
-        'Score = points × Mult — you need <b>both</b>. Self-care alone caps your recovery; ' +
-        'reaching out multiplies it.',
+        '<b style="color:#2f6db8">Self-Care</b> cards give <b>1 icon</b>. ' +
+        '<b style="color:#c24545">Help-Seeking</b> cards give <b>2 icons</b> — reaching out goes further. ' +
+        '🌟 Professional help counts as any suit.<br><br>' +
+        'Cover all of a symptom\'s icons to collect its stars.',
     },
     {
       target: '#action-bar',
       title: '3 · Your moves',
       html: 'Each action phase, choose one:<br>' +
         '🔄 <b>Reroll</b> — discard & redraw up to 2 cards.<br>' +
-        '🤝 <b>Offer Trade</b> — swap a card with a classmate. <b>Both of you get +2 Mult</b> — ' +
+        '🤝 <b>Offer Trade</b> — swap a card with a classmate. <b>Both of you get +2 ⭐</b> — ' +
         'helping pays, literally.<br>' +
         '⏭️ <b>Keep Hand</b> — pass.<br><br>' +
-        'After the final symptom, <b>pick 4 of your 6 cards</b> and Play Hand. Watch the live calculator. ' +
-        'Highest bank after 3 rounds wins!',
+        'After the final symptom, <b>pick 4 of your 6 cards</b> and Play Hand — each card goes under the symptom it helps. ' +
+        'Most stars after 3 rounds wins!',
     },
   ];
 

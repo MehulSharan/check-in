@@ -21,19 +21,16 @@
     // Game shape -----------------------------------------------------------
     ROUNDS_PER_GAME: 3,
     HAND_SIZE: 6,            // toolkit cards dealt face-up each round
-    PLAYED_SIZE: 4,          // cards selected at the Reveal
+    PLAYED_SIZE: 4,          // cards played (and placed under symptoms) at the Reveal
     SHARED_PER_ROUND: 5,  // 3 symptoms + 1 + 1
     OPENING: 3, MID: 1, FINAL: 1,
     TOOLKIT_COPIES: 2,       // each unique toolkit card appears this many times
 
-    // Scoring --------------------------------------------------------------
-    BASE_POINTS: 0,
-    BASE_MULT: 1,
-    MIN_POINTS: 0,
-    MIN_MULT: 1,
+    // Scoring (star rules — see js/engine/scoring.js) ----------------------
+    // Symptoms pay the stars printed on them; card values live in cards.js.
 
     // Peer Support Trading ---------------------------------------------------
-    TRADE_BONUS_MULT: 2,       // +Mult per completed trade
+    TRADE_BONUS_STARS: 2,      // +stars per completed trade
     TRADE_BONUS_MAX_STACKS: 2, // bonus stacks at most this many times per round
     REROLL_MAX_CARDS: 2,       // max cards discarded & redrawn per action
 

@@ -122,6 +122,11 @@
 }
 .sym-debuff { background: #fbe9e7; color: #8f3434; }
 .sym-bonus { background: #e8f4ec; color: #2c6e49; }
+.sym-worth { background: #f6efe2; color: #6f675a; }
+.sym-needs { font-size: 1.05rem; letter-spacing: 1px; }
+.sym-stars { display: block; font-size: 0.75rem; letter-spacing: -1px; margin-bottom: 2px; }
+.tk-value.icons { letter-spacing: 2px; }
+.mini-card .m-val.icons { font-size: 0.8rem; letter-spacing: 0; }
 .sym-row b { font-size: 0.58rem; letter-spacing: 0.4px; text-transform: uppercase; display: block; opacity: 0.75; }
 
 /* empty symptom slot */

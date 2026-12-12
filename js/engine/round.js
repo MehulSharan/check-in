@@ -14,7 +14,7 @@
  *   doTrade(from, to, giveUid, takeUid)
  *                        swap one card with another player. BOTH players'
  *                        trade credit increases (capped at scoring time:
- *                        +2 Mult per trade, max 2 stacks). Initiating
+ *                        +2 stars per trade, max 2 stacks). Initiating
  *                        spends your action; RECEIVING is free — accepting
  *                        help should never cost you (see README rulings).
  *
@@ -208,7 +208,8 @@
       if (c.def.type === 'helpseeking') self.stats.helpCardsPlayed += 1;
       else self.stats.selfCarePlayed += 1;
     });
-    this.log('▶️ ' + p.name + ' plays a hand worth ' + result.score + ' (' + result.points + ' × ' + result.mult + ')');
+    var solved = result.placements.filter(function (pl) { return pl.solved; }).length;
+    this.log('▶️ ' + p.name + ' solves ' + solved + ' symptom' + (solved === 1 ? '' : 's') + ' for ' + result.score + ' ⭐');
     if (this.players.every(function (q) { return q.hasPlayed; })) this.state = 'SCORING';
     return result;
   };

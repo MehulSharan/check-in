@@ -19,9 +19,8 @@
  *   cards that appear in the bot's best 4-of-6 (Scoring.bestPlay) and
  *   order the leftovers by standalone value.
  *
- * Reveal: no heuristics — the bot enumerates every 4-of-6 combination
- * (and every "first card" when Doomscrolling is on the board) and plays
- * the mathematically best hand. See Scoring.bestPlay.
+ * Reveal: no heuristics — the bot plays the 4 cards that solve the most
+ * symptom stars, placed for the best result. See Scoring.bestPlay.
  */
 (function (root) {
   'use strict';

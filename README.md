@@ -1,6 +1,6 @@
 # 💛 Check In — a coping card game
 
-A pattern-recognition coping card game: points are pure score, every card is
+A pattern-recognition coping card game: stars are pure score, every card is
 face-up, and the winning strategy is reading the shared symptoms and matching
 them with the right mix of self-care and help-seeking. Built as the playable
 digital prototype for the **TLIG Board Game
@@ -32,45 +32,55 @@ To host it: push to GitHub and enable GitHub Pages (see
 
 | | |
 |---|---|
-| **The board** | 5 shared **Symptom cards** are revealed over the round (3 first, then 1, then 1). Each one *debuffs* some plays and *rewards* the coping strategies that actually fit it — the game is **pattern recognition**: read the symptoms, match your toolkit. |
-| **Your toolkit** | 6 face-up cards. **Self-Care** cards bank **points** (🟦). **Help-Seeking** cards add **Multipliers** (🟥). |
-| **The score** | `points × Mult`. Self-care alone caps your recovery; reaching out multiplies it. |
-| **The twist** | Trading a card with a classmate gives **both players +2 Mult**. In this game, helping someone literally multiplies your own score. |
+| **The board** | 5 shared **Symptom cards** are revealed over the round (3 first, then 1, then 1). Each one shows the **icons it needs** (e.g. 🏃🧠) and the **stars ⭐** it is worth — the game is **pattern recognition**: read the symptoms, match your toolkit. |
+| **Your toolkit** | 6 face-up cards. **Self-Care** cards give **1 icon** of their suit. **Help-Seeking** cards give **2 icons** — reaching out goes further. 🌟 professional help counts as any suit. |
+| **The score** | Count the stars of every symptom you fully cover. No maths beyond adding small numbers. |
+| **The twist** | Trading a card with a classmate gives **both players +2 ⭐**. Helping someone helps you too. |
 
 ## 📜 Full rules
 
 **Game shape:** 3 rounds; each round is deal → action → new symptom → action →
-final symptom → reveal. Highest score bank after round 3 wins. Ties share the rank.
+final symptom → reveal. Most stars after round 3 wins. Ties share the rank.
 
 **Each action phase (one action per player):**
 - 🔄 **Reroll** — discard & redraw up to 2 cards
-- 🤝 **Offer Trade** — swap one card with any player. *Both* traders bank
-  +2 Mult for the round (stacks to +4). Initiating spends your action;
+- 🤝 **Offer Trade** — swap one card with any player. *Both* traders get
+  +2 ⭐ for the round (stacks to +4). Initiating spends your action;
   **accepting an incoming trade is free** — accepting help never costs you.
 - ⏭️ **Keep Hand** — pass
 
-**Reveal:** pick 4 of your 6 cards (order matters — see S08 below) and
-play them. Score = `Total points × Total Mult`, banked instantly.
+**Reveal:** pick 4 of your 6 cards. Each card goes under **one** symptom.
+A symptom whose icons are all covered pays its stars. Card order never
+matters; the game places your cards for the best result.
 
-**Scoring order of operations** (`js/engine/scoring.js`):
-1. Base values load (Self-Care → points, Help-Seeking → mult)
-2. Board **debuffs** apply (unless suppressed by T20/T22)
-3. Each played card's own **conditional bonus** applies
-4. Board **recognition bonuses** apply
-5. Trade bonus (+2 per trade, max 2 stacks)
-6. Aggregate: points cap → floor 0; mult lock → floor 1
-7. `Score = points × Mult`
+**Scoring** (`js/engine/scoring.js`):
+1. Self-Care = 1 icon, Help-Seeking = 2 icons, 🌟 WILD = 2 icons of any suit
+2. Each card helps one symptom only; covered symptoms pay their stars
+3. Trade bonus: +2 ⭐ per trade, max 2 trades
+4. `Score = symptom stars + trade stars`
 
 ### The decks
 
 - **Shared deck — 10 Symptom cards** (S01–S10), 5 dealt per round, never
-  duplicated within a round. Every card carries a Symptom Effect (debuff), a
-  Recognition Bonus (reward for matching the right strategy), and a
-  mental-health lesson shown after the reveal.
+  duplicated within a round. Every card shows what it needs, its stars, a
+  short tip, and a mental-health lesson shown after the reveal.
 - **Toolkit deck — 24 unique cards × 2 copies = 48** (T01–T24): 14 Self-Care
-  (+points) across BODY/MIND/SOCIAL/ACADEMIC, and 10 Help-Seeking (+Mult)
+  (1 icon) across BODY/MIND/SOCIAL/ACADEMIC, and 10 Help-Seeking (2 icons)
   including the WILD-suit UNM campus services (Wellbeing Office, Counselling,
-  Personal Tutor, Welfare Helpline, Health Centre).
+  Welfare Helpline).
+
+| Symptom | Needs | Stars |
+|---|---|---|
+| S01 Academic Burnout | 🏃 🧠 | ⭐⭐⭐⭐ |
+| S02 Pre-Exam Panic | 🧠 🧠 | ⭐⭐⭐ |
+| S03 Homesickness & Isolation | 💬 💬 | ⭐⭐⭐ |
+| S04 All-Nighter Exhaustion | 🏃 🏃 | ⭐⭐⭐ |
+| S05 Imposter Syndrome | 💬 📚 | ⭐⭐⭐⭐ |
+| S06 Group Project Conflict | 💬 🧠 | ⭐⭐⭐ |
+| S07 Emotional Bottling | any Help-Seeking card | ⭐⭐ |
+| S08 Doomscrolling Fatigue | 🏃 💬 | ⭐⭐⭐ |
+| S09 Financial / Life Stress | a 🌟 professional help card | ⭐⭐⭐⭐ |
+| S10 Mid-Semester Slump | 📚 🏃 | ⭐⭐⭐ |
 
 Full stats live in **`js/data/cards.js`** — the single source of truth.
 
@@ -82,39 +92,19 @@ Full stats live in **`js/data/cards.js`** — the single source of truth.
 | 🏃 BODY | green | physical self-care |
 | 💬 SOCIAL | yellow | connection & community |
 | 📚 ACADEMIC | purple | study & routine |
-| 🌟 WILD | gold | professional help — **counts as any suit** (the engine picks whichever suit helps your hand most) |
+| 🌟 WILD | gold | professional help — **icons count as any suit** |
 
 ## ⚖️ Edge-case rulings (implemented + unit-tested)
-
-Ambiguities in the original spec, resolved here so the dev, the rules sheet
-and the code never disagree:
 
 1. Hands are fresh each round (6 new cards); old hands go to the discard pile.
 2. The shared symptom deck reshuffles all 10 symptoms every round.
 3. The toolkit draw pile reshuffles discards when exhausted.
-4. **S08 Doomscrolling**: "first card played" = first in your *selection
-   order* (badge ① in the UI). Bots sacrifice their cheapest card first.
-5. **S05 Imposter Syndrome**: the 15-point cap applies only when *zero*
-   help-seeking cards are played; any help card grants +10 and lifts the cap.
-6. **S06**'s +3 Mult stacks with the standard trade bonus.
-7. **WILD** counts as exactly *one* suit per card, chosen to maximize your
-   score (brute-forced; the choice is shown in the score breakdown).
-   Professional-help recognition (S09) checks the card's *defined* suit, so
-   it fires regardless of assignment.
-8. Ties share a rank; no tiebreaker in the MVP.
-9. Debuffs modify a card's **base** points, but **S01 zeroes an ACADEMIC
-   card's entire contribution** (base + bonus) — the harshest reading of
-   "give 0 points".
-10. **T24 Health Centre**: "+4 Mult with a BODY card" means *another* BODY
-    card (its own suit doesn't self-satisfy — otherwise the "+2 otherwise"
-    branch would be dead text).
-11. **T20 Personal Tutor**: "ignores ACADEMIC debuffs" = debuffs from
-    ACADEMIC-*category symptoms* (S01 Burnout, S05 Imposter). S06 (SOCIAL
-    category) and S04 (BODY) still apply.
-12. **T22 Counselling**: clears **point-type** debuffs only (S01, S02, S04,
-    S06, S08, S09); mult debuffs (S03, S07) still apply, per its own wording.
-13. Receiving a trade is free (no action spent); only initiating costs one.
-14. points floor at 0 and mult floors at 1× after everything.
+4. Each card helps **one** symptom only — icons are never shared between symptoms.
+5. A 🌟 WILD card's two icons can be different suits (one 🏃 + one 🧠 solves Burnout alone).
+6. WILD cards are Help-Seeking cards, so they also solve S07 Emotional Bottling.
+7. You must play exactly 4 cards; cards that help nothing score nothing.
+8. Receiving a trade is free (no action spent); only initiating costs one.
+9. Ties share a rank; no tiebreaker.
 
 Balance decisions and the data behind them: **[BALANCE_CHANGELOG.md](BALANCE_CHANGELOG.md)**.
 
@@ -159,7 +149,7 @@ via an `unhandledrejection` listener.
 
 ### Roadmap ideas (deliberately out of MVP scope)
 
-- sound design (WebAudio chimes for points/mult ticks)
+- sound design (WebAudio chimes for star ticks)
 - mobile-first layout pass
 - pass-and-play for 2–4 humans; online multiplayer
 - more symptoms/toolkit cards (the hook system scales)

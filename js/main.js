@@ -54,7 +54,8 @@
 
   /* ---- preview (live calculator) ------------------------------------------ */
   function computePreview() {
-    if (!game) { ui.preview = { points: 0, mult: 1, score: 0, note: '' }; return; }
+    var empty = { symptomStars: 0, tradeStars: 0, score: 0, note: '' };
+    if (!game) { ui.preview = empty; return; }
     var human = game.players[0];
     if (ui.mode === 'reveal' && !human.hasPlayed) {
       var sel = ui.revealSel.map(function (uid) {
@@ -63,16 +64,16 @@
       var r = CheckIn.Scoring.scoreHand({
         played: sel, board: game.shared, trades: human.tradesThisRound,
       });
-      ui.preview = { points: r.points, mult: r.mult, score: r.score,
-        note: 'your selection (' + sel.length + '/' + C.PLAYED_SIZE + ') — first pick plays first' };
+      ui.preview = { symptomStars: r.symptomStars, tradeStars: r.tradeStars, score: r.score,
+        note: 'your selection (' + sel.length + '/' + C.PLAYED_SIZE + ')' };
     } else if (human.hand.length > 0 && !human.hasPlayed) {
       var best = CheckIn.Scoring.bestPlay(human.hand, game.shared, human.tradesThisRound);
       if (best) {
-        ui.preview = { points: best.result.points, mult: best.result.mult, score: best.result.score,
-          note: 'your best hand right now' };
+        ui.preview = { symptomStars: best.result.symptomStars, tradeStars: best.result.tradeStars,
+          score: best.result.score, note: 'your best hand right now' };
       }
     } else {
-      ui.preview = { points: 0, mult: 1, score: 0, note: '' };
+      ui.preview = empty;
     }
   }
 
@@ -136,10 +137,10 @@
       }
       case 'reveal':
         text = '🌊 Reveal! Pick ' + C.PLAYED_SIZE + ' of your ' + C.HAND_SIZE +
-          ' cards to play. First pick plays first (matters vs Doomscrolling).'; break;
+          ' cards. Each one goes under the symptom it helps — cover all its icons to win its stars.'; break;
       default:
         if (game.inActionPhase() && !human.actedThisPhase) {
-          text = 'Your action — 🔄 Reroll up to 2 cards, 🤝 Offer Trade (+2 Mult for BOTH traders), or ⏭️ Keep Hand.';
+          text = 'Your action — 🔄 Reroll up to 2 cards, 🤝 Offer Trade (+' + C.TRADE_BONUS_STARS + ' ⭐ for BOTH traders), or ⏭️ Keep Hand.';
         } else if (game.state === 'SCORING') text = 'Scoring…';
         else if (game.state === 'REVEAL') text = 'Reveal…';
         else text = 'Your classmates are thinking…';
@@ -194,7 +195,7 @@
   function confirmTradeModal(give, take, targetPlayer) {
     var card = R.modal(
       '<h2>🤝 Confirm trade with ' + targetPlayer.name + '</h2>' +
-      '<p>Both of you gain <b>+2 Mult</b> this round. Trade bonuses stack up to +4.</p>' +
+      '<p>Both of you gain <b>+2 ⭐</b> this round. Trade bonuses stack up to +4 ⭐.</p>' +
       '<div class="score-wrap" style="justify-content:center;align-items:center">' +
       '<div class="score-cards" id="m-give"></div>' +
       '<div style="font-size:2rem">⇄</div>' +
@@ -202,7 +203,7 @@
       '</div>' +
       '<div class="modal-buttons">' +
       '<button id="m-cancel" class="btn btn-secondary">Cancel</button>' +
-      '<button id="m-ok" class="btn btn-primary">Trade! (+2 Mult)</button></div>');
+      '<button id="m-ok" class="btn btn-primary">Trade! (+2 ⭐)</button></div>');
     card.querySelector('#m-give').appendChild(R.toolkitCard(give, {}));
     card.querySelector('#m-take').appendChild(R.toolkitCard(take, {}));
     card.querySelector('#m-cancel').onclick = function () {
@@ -213,7 +214,7 @@
       game.doTrade(0, ui.tradeTarget, give.uid, take.uid);
       ui.mode = 'idle'; ui.tradeGive = null; ui.tradeTarget = null;
       render();
-      A.floatBadge($('player-strip'), '+2 MULT 🤝');
+      A.floatBadge($('player-strip'), '+' + C.TRADE_BONUS_STARS + ' ⭐ 🤝');
       A.pulse($('player-bank'));
       resolveHuman();
     };
@@ -227,7 +228,7 @@
       var card = R.modal(
         '<h2>🤝 ' + from.name + ' offers a trade</h2>' +
         '<p>' + from.name + ' offers <b>' + give.def.name + '</b> and asks for your <b>' + take.def.name +
-        '</b>. Accepting gives you <b>both +2 Mult</b> this round — accepting help never costs your action.</p>' +
+        '</b>. Accepting gives you <b>both +2 ⭐</b> this round — accepting help never costs your action.</p>' +
         '<div class="score-wrap" style="justify-content:center;align-items:center">' +
         '<div class="score-cards" id="m-give"></div>' +
         '<div style="font-size:2rem">⇄</div>' +
@@ -235,7 +236,7 @@
         '</div>' +
         '<div class="modal-buttons">' +
         '<button id="m-no" class="btn btn-secondary">Decline</button>' +
-        '<button id="m-yes" class="btn btn-primary">Accept (+2 Mult)</button></div>');
+        '<button id="m-yes" class="btn btn-primary">Accept (+2 ⭐)</button></div>');
       card.querySelector('#m-give').appendChild(R.toolkitCard(give, {}));
       card.querySelector('#m-take').appendChild(R.toolkitCard(take, {}));
       card.querySelector('#m-yes').onclick = function () { R.closeModal(); res(true); };
@@ -306,7 +307,7 @@
     if (res && res.pendingOffer) {
       var accepted = await showTradeOffer(res.pendingOffer);
       game.resolveBotOffer(res.pendingOffer, accepted);
-      if (accepted) A.floatBadge($('player-strip'), '+2 MULT 🤝');
+      if (accepted) A.floatBadge($('player-strip'), '+' + C.TRADE_BONUS_STARS + ' ⭐ 🤝');
     }
     ui.activeBot = null;
     render();
@@ -356,9 +357,9 @@
 
     var cardsEl = modal.querySelector('#sc-cards');
     human.playedCards.forEach(function (c) {
-      var cs = null, cm = null;
-      result.cardScores.forEach(function (x) { if (x.uid === c.uid) { cs = x.points; cm = x.mult; } });
-      cardsEl.appendChild(R.toolkitCard(c, { finalPoints: cs, finalMult: cm }));
+      var placedOn = null;
+      result.cardScores.forEach(function (x) { if (x.uid === c.uid) placedOn = x.symName; });
+      cardsEl.appendChild(R.toolkitCard(c, { placedOn: placedOn }));
     });
 
     var linesEl = modal.querySelector('#bd-lines');
@@ -371,8 +372,7 @@
       label.className = 'bd-label'; label.textContent = entry.label;
       var delta = document.createElement('span');
       delta.className = 'bd-delta';
-      if (entry.mult) { delta.className += ' d-mult'; delta.textContent = (entry.mult > 0 ? '+' : '') + entry.mult + '×'; }
-      else if (entry.points) { delta.className += ' d-points'; delta.textContent = (entry.points > 0 ? '+' : '') + entry.points; }
+      if (entry.stars) { delta.className += ' d-stars'; delta.textContent = '+' + entry.stars + ' ⭐'; }
       else delta.textContent = '—';
       line.appendChild(label); line.appendChild(delta);
       line.style.animationDelay = delay + 'ms';
@@ -383,11 +383,7 @@
     // count-up finale
     var totalEl = modal.querySelector('#bd-total');
     await A.sleep(delay + 250);
-    await A.countUp(totalEl, 0, result.points, 600, ' points');
-    await A.sleep(120);
-    totalEl.textContent = result.points + ' points × ' + result.mult + '×';
-    await A.sleep(350);
-    await A.countUp(totalEl, 0, result.score, 900, ' points!');
+    await A.countUp(totalEl, 0, result.score, 900, ' ⭐');
     A.pulse(totalEl);
     modal.querySelector('#m-cont').style.visibility = 'visible';
     await new Promise(function (res) {
@@ -448,7 +444,7 @@
       return '<div style="text-align:center;margin:8px 0">' +
         '<div class="podium-medal">' + (medals[i] || '🏅') + '</div>' +
         '<b>' + game.players[p.idx].emoji + ' ' + p.name + '</b>' +
-        '<div style="color:#2f6db8;font-weight:900">' + p.bank + ' points</div></div>';
+        '<div style="color:#2f6db8;font-weight:900">' + p.bank + ' ⭐</div></div>';
     }).join('');
     var s = game.stats;
     return '<div style="text-align:center">' + list + '</div>' +

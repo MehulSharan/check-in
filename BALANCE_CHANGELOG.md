@@ -12,6 +12,23 @@ demo play, not just cold math.
 
 ---
 
+## 2026-12-12 — star scoring (replaces points × Mult)
+
+Playtesting the printed prototype showed scoring took too long at the table,
+so `points × Mult` was replaced with **icon matching for stars**:
+Self-Care = 1 icon, Help-Seeking = 2 icons, 🌟 WILD = 2 icons of any suit;
+each Symptom lists the icons it needs and pays 2–4 stars; trades give +2 ⭐
+(max +4). Card bonuses, debuffs and card order were removed.
+
+`node tools/sim.js 300` after the change: average hand ≈ 11 ⭐ (p10 8 … p90 14),
+2.4 help-seeking + 1.6 self-care cards per hand, every symptom within
+±0.5 ⭐ of the average when present.
+
+**Watch in playtests:** trading. +2 ⭐ is close to free, so tables may trade
+every round. If so, try `TRADE_BONUS_STARS: 1` in `js/config.js`.
+
+---
+
 ## 2026-11-07 — first balance pass (MVP baseline)
 
 ### Changed
